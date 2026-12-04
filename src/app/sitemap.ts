@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
+import { CATEGORIAS } from "@/lib/categorias";
 import { urlAbsoluta } from "@/lib/site";
 
 // El sitemap se refresca cada hora: las reseñas nuevas aparecen sin esperar
@@ -54,21 +55,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // páginas principales en lugar de devolver un error.
   }
 
-  const categorias = new Map<string, string>();
+  // Última reseña registrada por rubro, para indicar a Google cuándo cambió.
+  const fechasCategorias = new Map<string, string>();
   for (const negocio of negocios) {
-    const fechaActual = categorias.get(negocio.categoria);
+    const fechaActual = fechasCategorias.get(negocio.categoria);
     if (!fechaActual || negocio.created_at > fechaActual) {
-      categorias.set(negocio.categoria, negocio.created_at);
+      fechasCategorias.set(negocio.categoria, negocio.created_at);
     }
   }
 
-  const paginasCategorias: MetadataRoute.Sitemap = [...categorias.entries()].map(
-    ([categoria, fecha]) => ({
-      url: urlAbsoluta(`/categorias/${categoria}`),
-      lastModified: new Date(fecha),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    })
+  // Se publican los 12 rubros aunque todavía no tengan reseñas: así Google
+  // descubre las páginas y puede indexarlas cuando llegue contenido nuevo.
+  const paginasCategorias: MetadataRoute.Sitemap = Object.keys(CATEGORIAS).map(
+    (categoria) => {
+      const fecha = fechasCategorias.get(categoria);
+      return {
+        url: urlAbsoluta(`/categorias/${categoria}`),
+        ...(fecha ? { lastModified: new Date(fecha) } : {}),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      };
+    }
   );
 
   const paginasNegocios: MetadataRoute.Sitemap = negocios.map((negocio) => ({
