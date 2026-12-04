@@ -5,6 +5,12 @@ import Footer from "@/components/Footer";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InstallPrompt from "@/components/InstallPrompt";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_SHORT_NAME,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,28 +23,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://guiacomercialcomunitaria.vercel.app";
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "GuíaVecinal",
+  applicationName: SITE_SHORT_NAME,
   title: {
-    default: "Guía Comercial Vecinal",
+    default: SITE_NAME,
     template: "%s | GuíaVecinal",
   },
-  description:
-    "Califica y descubre los pequeños negocios de nuestra ciudad de forma transparente. Instálala en tu celular y úsala sin conexión.",
+  description: SITE_DESCRIPTION,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "GuíaVecinal",
+    title: SITE_SHORT_NAME,
     statusBarStyle: "default",
   },
   formatDetection: {
     telephone: false,
   },
+  ...(googleVerification
+    ? { verification: { google: googleVerification } }
+    : {}),
   other: {
     // Safari/iOS siguen usando esta etiqueta para abrir sin barra de navegador.
     "apple-mobile-web-app-capable": "yes",
@@ -59,10 +65,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_SV",
-    siteName: "Guía Comercial Vecinal",
-    title: "Guía Comercial Vecinal",
-    description:
-      "Descubre y califica los pequeños negocios de tu ciudad. Disponible como app en tu celular.",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    images: ["/icons/icon-512.png"],
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
     images: ["/icons/icon-512.png"],
   },
 };

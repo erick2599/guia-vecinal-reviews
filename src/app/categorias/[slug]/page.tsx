@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import { supabase, Negocio } from '@/lib/supabase';
-import { infoCategoria } from '@/lib/categorias';
+import { CATEGORIAS, infoCategoria } from '@/lib/categorias';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -7,8 +9,37 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const info = CATEGORIAS[slug];
+
+  if (!info) {
+    return {
+      title: 'Categoría no encontrada',
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const descripcion = `Reseñas, opiniones y datos de contacto de ${info.nombre.toLowerCase()} en tu ciudad. Descubre qué dicen los vecinos antes de visitar.`;
+
+  return {
+    title: info.nombre,
+    description: descripcion,
+    alternates: { canonical: `/categorias/${slug}` },
+    openGraph: {
+      url: `${SITE_URL}/categorias/${slug}`,
+      title: `${info.nombre} | ${SITE_NAME}`,
+      description: descripcion,
+    },
+  };
+}
+
 export default async function CategoriaPage({ params }: Props) {
   const { slug } = await params;
+
+  if (!CATEGORIAS[slug]) {
+    notFound();
+  }
 
   // Operación de lectura filtrando por la columna 'categoria'
   const { data: negocios, error } = await supabase
@@ -20,11 +51,45 @@ export default async function CategoriaPage({ params }: Props) {
     notFound();
   }
 
+  const info = infoCategoria(slug);
+  const datosEstructurados = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${info.nombre} | ${SITE_NAME}`,
+    description: `Reseñas y opiniones de ${info.nombre.toLowerCase()} en tu ciudad.`,
+    url: `${SITE_URL}/categorias/${slug}`,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    ...(negocios.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: negocios.length,
+            itemListElement: negocios.map((negocio: Negocio, indice: number) => ({
+              '@type': 'ListItem',
+              position: indice + 1,
+              url: `${SITE_URL}/negocios/${negocio.id}`,
+              name: negocio.nombre,
+            })),
+          },
+        }
+      : {}),
+  };
+
   return (
     <main className="max-w-4xl mx-auto p-6 mt-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c'),
+        }}
+      />
       <h1 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-100">
-        <span aria-hidden="true">{infoCategoria(slug).icono}</span>{' '}
-        {infoCategoria(slug).nombre}
+        <span aria-hidden="true">{info.icono}</span>{' '}
+        {info.nombre}
       </h1>
 
       {negocios.length === 0 ? (

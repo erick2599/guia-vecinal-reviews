@@ -1,12 +1,47 @@
+import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import BuscadorNegocios from '@/components/BuscadorNegocios';
 import VitrinaEmprendedores from '@/components/VitrinaEmprendedores';
 import OfflinePrefetch from '@/components/OfflinePrefetch';
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_SHORT_NAME,
+  SITE_URL,
+  urlAbsoluta,
+} from '@/lib/site';
 
 // La portada muestra datos de Supabase; debe refrescarse para reflejar las
 // reseñas nuevas sin esperar a un nuevo despliegue.
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    url: SITE_URL,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
+};
+
+const datosEstructurados = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: SITE_SHORT_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  inLanguage: 'es-SV',
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: urlAbsoluta('/icons/icon-512.png'),
+  },
+};
 
 export default async function HomePage() {
   // Añadidas las nuevas columnas de contacto al select de Supabase
@@ -32,6 +67,12 @@ export default async function HomePage() {
 
   return (
     <main className="max-w-4xl mx-auto p-6 mt-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c'),
+        }}
+      />
       <OfflinePrefetch urls={paginasParaOffline} />
 
       {/* Encabezado Principal Amigable Adaptado a Modo Oscuro */}

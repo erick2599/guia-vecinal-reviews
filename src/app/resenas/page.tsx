@@ -1,9 +1,24 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { infoCategoria } from '@/lib/categorias';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Reseñas de negocios locales',
+  description:
+    'Consulta las últimas reseñas de la comunidad, los negocios mejor y peor calificados y las respuestas oficiales de los comercios.',
+  alternates: { canonical: '/resenas' },
+  openGraph: {
+    url: `${SITE_URL}/resenas`,
+    title: 'Reseñas de negocios locales',
+    description:
+      'Últimas experiencias de la comunidad, lugares mejor y peor calificados y respuestas de los comercios.',
+  },
+};
 
 interface Resena {
   id: number;

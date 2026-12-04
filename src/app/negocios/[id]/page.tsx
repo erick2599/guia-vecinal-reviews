@@ -1,11 +1,56 @@
-import { supabase } from '@/lib/supabase';
+import type { Metadata } from 'next';
+import { cache } from 'react';
+import { supabase, Negocio } from '@/lib/supabase';
 import { getSupabaseServer } from '@/lib/supabaseServer';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import RespuestaComercioForm from '@/components/RespuestaComercioForm';
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+// generateMetadata y la página comparten esta consulta dentro de la misma
+// petición, así no se consulta Supabase dos veces.
+const obtenerNegocio = cache(async (id: string): Promise<Negocio | null> => {
+  const { data, error } = await supabase
+    .from('negocios')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  return error || !data ? null : (data as Negocio);
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const negocio = await obtenerNegocio(id);
+
+  if (!negocio) {
+    return {
+      title: 'Negocio no encontrado',
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const descripcion = `${negocio.nombre}: reseñas y opiniones de la comunidad${
+    negocio.direccion ? ` en ${negocio.direccion}` : ''
+  }. ${negocio.descripcion}`.slice(0, 160);
+
+  return {
+    title: negocio.nombre,
+    description: descripcion,
+    alternates: { canonical: `/negocios/${negocio.id}` },
+    openGraph: {
+      url: `${SITE_URL}/negocios/${negocio.id}`,
+      title: `${negocio.nombre} | ${SITE_NAME}`,
+      description: descripcion,
+      ...(negocio.imagen_prueba_url
+        ? { images: [negocio.imagen_prueba_url] }
+        : {}),
+    },
+  };
 }
 
 export default async function NegocioPage({ params }: Props) {
@@ -16,21 +61,47 @@ export default async function NegocioPage({ params }: Props) {
   const { data: { user } } = await supabaseServer.auth.getUser();
 
   // 2. Leer los datos del negocio
-  const { data: negocio, error } = await supabase
-    .from('negocios')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const negocio = await obtenerNegocio(id);
 
-  if (error || !negocio) {
+  if (!negocio) {
     notFound();
   }
+
+  const datosEstructurados = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${SITE_URL}/negocios/${negocio.id}`,
+    name: negocio.nombre,
+    description: negocio.descripcion,
+    url: `${SITE_URL}/negocios/${negocio.id}`,
+    ...(negocio.direccion
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: negocio.direccion,
+          },
+        }
+      : {}),
+    ...(negocio.imagen_prueba_url
+      ? { image: negocio.imagen_prueba_url }
+      : {}),
+    ...(negocio.telefono_contacto
+      ? { telephone: negocio.telefono_contacto }
+      : {}),
+    ...(negocio.horario ? { openingHours: negocio.horario } : {}),
+  };
 
   // Verificar si el usuario autenticado es el propietario de este negocio asignado
   const esElDueno = user && user.id === negocio.dueno_id;
 
   return (
     <main className="max-w-2xl mx-auto p-6 bg-white shadow-md rounded-xl mt-10 border border-gray-100">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c'),
+        }}
+      />
       <Link href={`/categorias/${negocio.categoria}`} className="text-sm text-indigo-600 hover:underline mb-4 inline-block">
         ← Volver a {negocio.categoria}
       </Link>
@@ -76,7 +147,7 @@ export default async function NegocioPage({ params }: Props) {
         // Si es el dueño, se le renderiza un bloque de edición directa (puedes estructurar un Server Action o API Route aquí)
         <div className="mt-6 p-5 bg-indigo-50 border border-indigo-100 rounded-xl">
           <h3 className="text-sm font-bold text-indigo-900 mb-2">🛠️ Administrar respuesta de tu establecimiento:</h3>
-          <RespuestaComercioForm id={id} respuesta={negocio.respuesta_dueno} />
+          <RespuestaComercioForm id={id} respuesta={negocio.respuesta_dueno ?? null} />
         </div>
       ) : negocio.respuesta_dueno ? (
         <div className="mt-6 p-5 bg-blue-50 border border-blue-100 rounded-xl">

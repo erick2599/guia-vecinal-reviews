@@ -3,6 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Sin conexión",
   description: "Esta página no está disponible sin conexión.",
+  robots: { index: false, follow: false },
 };
 
 export default function OfflinePage() {
