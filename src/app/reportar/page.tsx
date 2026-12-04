@@ -15,7 +15,7 @@ export default function ReportarPage() {
   // Estados comunes del formulario
   const [nombre, setNombre] = useState('');
   const [direccion, setDireccion] = useState('');
-  const [categoria, setCategoria] = useState('mecanicos');
+  const [categoria, setCategoria] = useState('tiendas');
   const [descripcion, setDescripcion] = useState('');
   const [calificacion, setCalificacion] = useState(0);
   const [estrellasHover, setEstrellasHover] = useState(0);

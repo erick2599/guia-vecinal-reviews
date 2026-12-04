@@ -9,25 +9,60 @@ export interface CategoriaInfo {
  * es el que se muestra en el formulario de publicación.
  */
 export const CATEGORIAS: Record<string, CategoriaInfo> = {
-  mecanicos: {
-    nombre: 'Mecánicos & Talleres',
-    corto: 'Mecánicos',
-    icono: '🔧',
+  tiendas: {
+    nombre: 'Tiendas & Misceláneas',
+    corto: 'Tiendas',
+    icono: '🛒',
   },
   restaurantes: {
     nombre: 'Gastronomía & Restaurantes',
     corto: 'Gastronomía',
     icono: '🍞',
   },
-  tiendas: {
-    nombre: 'Tiendas & Almacenes',
-    corto: 'Tiendas',
-    icono: '🛍️',
+  ferreterias: {
+    nombre: 'Ferreterías & Construcción',
+    corto: 'Ferreterías',
+    icono: '🔨',
+  },
+  farmacias: {
+    nombre: 'Farmacias & Botiquines',
+    corto: 'Farmacias',
+    icono: '💊',
+  },
+  ropa: {
+    nombre: 'Almacenes de Ropa & Calzado',
+    corto: 'Ropa',
+    icono: '👕',
+  },
+  mecanicos: {
+    nombre: 'Mecánicos & Talleres',
+    corto: 'Mecánicos',
+    icono: '🔧',
   },
   salud: {
     nombre: 'Salud & Clínicas',
     corto: 'Salud',
     icono: '⚕️',
+  },
+  belleza: {
+    nombre: 'Belleza & Barberías',
+    corto: 'Belleza',
+    icono: '💇',
+  },
+  servicios: {
+    nombre: 'Servicios & Oficios',
+    corto: 'Servicios',
+    icono: '🧰',
+  },
+  mascotas: {
+    nombre: 'Veterinarias & Mascotas',
+    corto: 'Mascotas',
+    icono: '🐾',
+  },
+  tecnologia: {
+    nombre: 'Tecnología & Celulares',
+    corto: 'Tecnología',
+    icono: '📱',
   },
   gasolineras: {
     nombre: 'Gasolineras & Estaciones de Servicio',
