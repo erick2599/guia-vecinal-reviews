@@ -8,8 +8,8 @@ export const metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="max-w-md mx-auto p-6 mt-16 text-center">
-      <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-8">
+    <main className="mx-auto mt-8 max-w-md p-4 text-center sm:mt-16 sm:p-6">
+      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
         <span className="text-5xl block mb-4" role="img" aria-hidden="true">
           📡
         </span>

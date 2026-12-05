@@ -83,6 +83,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Al abrir el teclado, el navegador reduce el área útil en vez de dejar los
+  // campos de formulario escondidos detrás del teclado.
+  interactiveWidget: "resizes-content",
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#4f46e5" },

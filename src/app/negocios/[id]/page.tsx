@@ -95,7 +95,7 @@ export default async function NegocioPage({ params }: Props) {
   const esElDueno = user && user.id === negocio.dueno_id;
 
   return (
-    <main className="max-w-2xl mx-auto p-6 bg-white shadow-md rounded-xl mt-10 border border-gray-100">
+    <main className="mx-auto mt-6 max-w-2xl rounded-xl border border-gray-100 bg-white p-4 shadow-md sm:mt-10 sm:p-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -106,7 +106,7 @@ export default async function NegocioPage({ params }: Props) {
         ← Volver a {negocio.categoria}
       </Link>
 
-      <h1 className="text-3xl font-bold text-gray-900 mb-2">{negocio.nombre}</h1>
+      <h1 className="mb-2 break-words text-2xl font-bold text-gray-900 sm:text-3xl">{negocio.nombre}</h1>
       
       <div className="flex flex-wrap gap-2 items-center mb-6">
         <span className="bg-indigo-50 text-indigo-700 text-xs px-3 py-1 rounded-full font-semibold uppercase">
@@ -124,7 +124,7 @@ export default async function NegocioPage({ params }: Props) {
           </span>
           <span className="text-gray-600 ml-2 font-medium">({negocio.calificacion}/5)</span>
         </div>
-        <p className="text-gray-700 leading-relaxed italic">"{negocio.descripcion}"</p>
+        <p className="break-words text-gray-700 italic leading-relaxed">"{negocio.descripcion}"</p>
       </div>
 
       {/* NUEVO: Mostrar la prueba adjunta si existe */}
@@ -136,7 +136,7 @@ export default async function NegocioPage({ params }: Props) {
     <img 
       src={negocio.imagen_prueba_url} 
       alt="Evidencia adjunta" 
-      className="max-h-64 rounded-lg border border-gray-200 object-contain bg-gray-50 p-1"
+      className="h-auto max-h-64 w-auto max-w-full rounded-lg border border-gray-200 bg-gray-50 object-contain p-1"
     />
   </div>
 )}

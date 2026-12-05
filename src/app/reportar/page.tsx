@@ -172,7 +172,7 @@ export default function ReportarPage() {
   };
 
   return (
-    <main className="max-w-xl mx-auto p-6 bg-white shadow-md rounded-xl mt-10 border border-gray-100 mb-20">
+    <main className="mx-auto mb-20 mt-6 max-w-xl rounded-xl border border-gray-100 bg-white p-4 shadow-md sm:mt-10 sm:p-6">
       <div className="mb-6">
         <Link href="/" className="text-sm text-gray-500 hover:underline">
           ← Volver al inicio
@@ -186,7 +186,7 @@ export default function ReportarPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200 font-mono">
+        <div className="mb-4 break-words rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -220,7 +220,7 @@ export default function ReportarPage() {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Ej: Panadería Gaitan o Taller Mecánico Silva"
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
 
@@ -237,7 +237,7 @@ export default function ReportarPage() {
                 value={nombrePropietario}
                 onChange={(e) => setNombrePropietario(e.target.value)}
                 placeholder="Ej: Erick Gaitan"
-                className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
               />
             </div>
 
@@ -249,7 +249,7 @@ export default function ReportarPage() {
                   value={telefonoContacto}
                   onChange={(e) => setTelefonoContacto(e.target.value)}
                   placeholder="Ej: +503 7000-0000"
-                  className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
               <div>
@@ -259,7 +259,7 @@ export default function ReportarPage() {
                   value={redesSociales}
                   onChange={(e) => setRedesSociales(e.target.value)}
                   placeholder="Ej: @panaderiagaitan"
-                  className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
             </div>
@@ -271,7 +271,7 @@ export default function ReportarPage() {
                 value={horario}
                 onChange={(e) => setHorario(e.target.value)}
                 placeholder="Ej: Todos los días de 7:00 AM a 3:00 PM"
-                className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function ReportarPage() {
             value={direccion}
             onChange={(e) => setDireccion(e.target.value)}
             placeholder="Ej: Av. Principal #123, Frente al parque"
-            className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
 
@@ -297,7 +297,7 @@ export default function ReportarPage() {
           <select
             value={categoria}
             onChange={(e) => setCategoria(e.target.value)}
-            className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           >
             {Object.entries(CATEGORIAS).map(([slug, info]) => (
               <option key={slug} value={slug}>
@@ -359,7 +359,7 @@ export default function ReportarPage() {
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Describe qué ofrece el negocio, especialidades o tu reseña sobre el lugar..."
-            className="w-full px-3 py-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+            className="block min-h-28 w-full max-w-full resize-y rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           ></textarea>
         </div>
 
@@ -378,19 +378,20 @@ export default function ReportarPage() {
             type="file"
             accept="image/*"
             onChange={seleccionarFoto}
-            className="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold hover:file:bg-indigo-100 file:cursor-pointer border border-gray-200 rounded-lg"
+            className="block w-full max-w-full rounded-lg border border-gray-200 text-base text-gray-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
           />
           <p className="text-xs text-gray-500 mt-1">
             JPG, PNG o WebP · máximo 5 MB. Se mostrará junto a tu reseña.
           </p>
 
           {fotoPreview && (
-            <div className="mt-3 relative inline-block">
+            <div className="relative mt-3 max-w-full">
               {/* Vista previa local del archivo elegido */}
+              {/* max-w-full evita que una foto ancha desborde la pantalla del celular. */}
               <img
                 src={fotoPreview}
                 alt="Vista previa de la fotografía"
-                className="max-h-56 rounded-xl border border-gray-200 object-contain bg-gray-50"
+                className="h-auto max-h-56 w-auto max-w-full rounded-xl border border-gray-200 bg-gray-50 object-contain"
               />
               <button
                 type="button"

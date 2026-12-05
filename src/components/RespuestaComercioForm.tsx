@@ -48,7 +48,7 @@ export default function RespuestaComercioForm({
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Escribe tu postura o aclaración comunitaria aquí..."
-        className="w-full p-2 border rounded-lg text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500"
+        className="block min-h-24 w-full max-w-full resize-y rounded-lg border p-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
         rows={3}
       />
 

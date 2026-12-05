@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -41,7 +42,13 @@ function fueDescartado() {
   }
 }
 
+// En los formularios el aviso flotante tapaba los campos y el botón de envío
+// cuando se abría el teclado del celular.
+const RUTAS_SIN_AVISO = ["/reportar", "/login", "/contacto"];
+
 export default function InstallPrompt() {
+  const pathname = usePathname();
+  const ocultarAviso = RUTAS_SIN_AVISO.includes(pathname);
   const [evento, setEvento] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
@@ -88,12 +95,12 @@ export default function InstallPrompt() {
   // En Android/Chrome aparece solo cuando el navegador confirma que se puede
   // instalar. En iOS no existe ese evento, así que mostramos la guía manual.
   useEffect(() => {
-    if (instalada || fueDescartado()) return;
+    if (ocultarAviso || instalada || fueDescartado()) return;
     if (!evento && !ios) return;
 
     const temporizador = window.setTimeout(() => setVisible(true), 2500);
     return () => window.clearTimeout(temporizador);
-  }, [evento, ios, instalada]);
+  }, [evento, ios, instalada, ocultarAviso]);
 
   const descartar = useCallback(() => {
     setVisible(false);
@@ -129,7 +136,7 @@ export default function InstallPrompt() {
     }
   };
 
-  if (!visible) return null;
+  if (!visible || ocultarAviso) return null;
 
   return (
     <>

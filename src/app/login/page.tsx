@@ -48,7 +48,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="max-w-md mx-auto p-6 bg-white shadow-md rounded-xl mt-16 border border-gray-100">
+    <main className="mx-auto mt-8 max-w-md rounded-xl border border-gray-100 bg-white p-4 shadow-md sm:mt-16 sm:p-6">
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-bold text-gray-900">Portal de Comercios 💼</h1>
         <p className="text-gray-500 text-sm mt-1">

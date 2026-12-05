@@ -47,7 +47,7 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, palabra clave o dirección..."
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 bg-white placeholder-gray-400 text-sm"
+            className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
           {busqueda && (
             <button
@@ -62,10 +62,12 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
 
       {/* RESULTADOS DE BÚSQUEDA EN TIEMPO REAL */}
       {busqueda && (
-        <section className="bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100 animate-fadeIn">
-          <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            ✨ Resultados de búsqueda para "{busqueda}" 
-            <span className="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full">
+        <section className="animate-fadeIn rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:p-6">
+          <h2 className="mb-4 flex flex-wrap items-center gap-2 text-base font-bold text-gray-800 sm:text-lg">
+            <span className="min-w-0 break-words">
+              ✨ Resultados de búsqueda para "{busqueda}"
+            </span>
+            <span className="shrink-0 rounded-full bg-indigo-200 px-2 py-0.5 text-xs text-indigo-800">
               {negociosFiltrados.length} encontrados
             </span>
           </h2>
@@ -83,10 +85,10 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
                   className="block p-4 border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow group"
                 >
                   <div className="flex justify-between items-start gap-2 mb-1">
-                    <h3 className="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
+                    <h3 className="min-w-0 break-words font-bold text-gray-900 transition-colors group-hover:text-indigo-600">
                       {n.nombre}
                     </h3>
-                    <span className="text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full capitalize">
+                    <span className="max-w-[45%] shrink-0 truncate rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold capitalize text-gray-600">
                       {infoCategoria(n.categoria).nombre}
                     </span>
                   </div>

@@ -52,7 +52,7 @@ export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }
                   <span className="text-[10px] uppercase font-bold tracking-wider bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded-md">
                     {infoCategoria(e.categoria).icono} {infoCategoria(e.categoria).corto}
                   </span>
-                  <h3 className="font-extrabold text-gray-900 dark:text-gray-100 text-lg mt-2">
+                  <h3 className="mt-2 break-words text-lg font-extrabold text-gray-900 dark:text-gray-100">
                     {e.nombre}
                   </h3>
                   {e.nombre_propietario && (
@@ -87,9 +87,13 @@ export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }
                   </p>
                 )}
                 {(e.telefono_contacto || e.redes_sociales) && (
-                  <div className="mt-3 pt-2 border-t border-gray-100 dark:border-zinc-800 grid grid-cols-2 gap-2 text-indigo-950 dark:text-indigo-300 font-medium">
-                    {e.telefono_contacto && <p>📞 {e.telefono_contacto}</p>}
-                    {e.redes_sociales && <p>📱 {e.redes_sociales}</p>}
+                  <div className="mt-3 grid grid-cols-1 gap-2 border-t border-gray-100 pt-2 font-medium text-indigo-950 dark:border-zinc-800 dark:text-indigo-300 min-[420px]:grid-cols-2">
+                    {e.telefono_contacto && (
+                      <p className="break-words">📞 {e.telefono_contacto}</p>
+                    )}
+                    {e.redes_sociales && (
+                      <p className="break-words">📱 {e.redes_sociales}</p>
+                    )}
                   </div>
                 )}
               </div>

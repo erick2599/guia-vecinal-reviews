@@ -58,7 +58,7 @@ export default function ContactoPage() {
 
   if (enviado) {
     return (
-      <main className="max-w-xl mx-auto p-8 bg-white shadow-md rounded-xl mt-16 border border-emerald-100 text-center">
+      <main className="mx-auto mt-8 max-w-xl rounded-xl border border-emerald-100 bg-white p-6 text-center shadow-md sm:mt-16 sm:p-8">
         <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
           ✓
         </div>
@@ -74,7 +74,7 @@ export default function ContactoPage() {
   }
 
   return (
-    <main className="max-w-xl mx-auto p-6 bg-white shadow-md rounded-xl mt-10 border border-gray-100">
+    <main className="mx-auto mt-6 max-w-xl rounded-xl border border-gray-100 bg-white p-4 shadow-md sm:mt-10 sm:p-6">
       <div className="mb-6">
         <Link href="/login" className="text-sm text-gray-500 hover:underline">
           ← Volver al Portal de Comercios
@@ -105,7 +105,7 @@ export default function ContactoPage() {
             value={nombreDueno}
             onChange={(e) => setNombreDueno(e.target.value)}
             placeholder="Ej: Juan Silva"
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
 
@@ -120,7 +120,7 @@ export default function ContactoPage() {
             value={emailContacto}
             onChange={(e) => setEmailContacto(e.target.value)}
             placeholder="contacto@tunegocio.com"
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
 
@@ -136,7 +136,7 @@ export default function ContactoPage() {
               value={nombreNegocio}
               onChange={(e) => setNombreNegocio(e.target.value)}
               placeholder="Ej: Taller Mecánico Silva"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+              className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
             />
           </div>
 
@@ -149,7 +149,7 @@ export default function ContactoPage() {
               value={direccionNegocio}
               onChange={(e) => setDireccionNegocio(e.target.value)}
               placeholder="Ej: Calle Las Flores #45"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+              className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
             />
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function ContactoPage() {
             value={mensajeVerificacion}
             onChange={(e) => setMensajeVerificacion(e.target.value)}
             placeholder="Por favor, provéenos un enlace a tus redes sociales oficiales, número de patente, teléfono comercial o cualquier dato que nos permita corroborar que eres el dueño legítimo."
-            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
 

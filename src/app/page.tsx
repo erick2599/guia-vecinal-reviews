@@ -66,7 +66,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <main className="max-w-4xl mx-auto p-6 mt-10">
+    <main className="mx-auto mt-6 max-w-4xl p-4 sm:mt-10 sm:p-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -76,11 +76,11 @@ export default async function HomePage() {
       <OfflinePrefetch urls={paginasParaOffline} />
 
       {/* Encabezado Principal Amigable Adaptado a Modo Oscuro */}
-      <section className="text-center mb-12 py-12 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-zinc-900 dark:to-zinc-800 rounded-2xl border border-blue-100 dark:border-zinc-800 transition-colors">
-        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-gray-100 mb-3 tracking-tight">
+      <section className="mb-12 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-8 text-center transition-colors dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-800 sm:py-12">
+        <h1 className="mb-3 break-words text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl">
           Guía Comercial Vecinal 🏙️
         </h1>
-        <p className="text-gray-600 dark:text-gray-400 text-base max-w-xl mx-auto px-4 leading-relaxed mb-6">
+        <p className="mx-auto mb-6 max-w-xl px-2 text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:px-4">
           Tu espacio para calificar y descubrir los pequeños negocios de nuestra ciudad.
           Comparte tus buenas experiencias y ayuda a mejorar los servicios locales.
         </p>

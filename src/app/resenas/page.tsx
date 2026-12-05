@@ -88,7 +88,7 @@ function TarjetaResena({ resena }: { resena: Resena }) {
   const categoria = infoCategoria(resena.categoria);
 
   return (
-    <article className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link
@@ -121,7 +121,7 @@ function TarjetaResena({ resena }: { resena: Resena }) {
       )}
 
       {resena.imagen_prueba_url && (
-        <div className="mt-3 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-800">
+        <div className="mt-3 min-w-0 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-800">
           <Image
             src={resena.imagen_prueba_url}
             alt={`Fotografía de ${resena.nombre}`}
@@ -165,7 +165,7 @@ function Ranking({
   const esMejor = tipo === 'mejor';
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <TituloSeccion
         icono={esMejor ? '🏆' : '⚠️'}
         titulo={esMejor ? 'Mejor calificados' : 'Peor calificados'}
@@ -276,8 +276,8 @@ export default async function ResenasPublicadasPage() {
     .slice(0, 6);
 
   return (
-    <main className="mx-auto max-w-5xl p-6 mt-10 mb-16">
-      <section className="overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-6 shadow-sm sm:p-10 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800">
+    <main className="mx-auto mb-16 mt-6 max-w-5xl p-4 sm:mt-10 sm:p-6">
+      <section className="overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 shadow-sm sm:p-10 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800">
         <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
           Comunidad
         </p>
@@ -290,25 +290,25 @@ export default async function ResenasPublicadasPage() {
         </p>
 
         <div className="mt-6 grid max-w-lg grid-cols-3 gap-3">
-          <div className="rounded-xl border border-indigo-100 bg-white/80 px-3 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80">
+          <div className="min-w-0 rounded-xl border border-indigo-100 bg-white/80 px-2 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80 sm:px-3">
             <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
               {total}
             </p>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <p className="text-[10px] font-semibold uppercase tracking-normal text-gray-500 dark:text-gray-400 sm:text-[11px] sm:tracking-wide">
               Reseñas
             </p>
           </div>
-          <div className="rounded-xl border border-indigo-100 bg-white/80 px-3 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80">
+          <div className="min-w-0 rounded-xl border border-indigo-100 bg-white/80 px-2 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80 sm:px-3">
             <p className="text-2xl font-extrabold text-amber-500">{promedio}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <p className="text-[10px] font-semibold uppercase tracking-normal text-gray-500 dark:text-gray-400 sm:text-[11px] sm:tracking-wide">
               Promedio
             </p>
           </div>
-          <div className="rounded-xl border border-indigo-100 bg-white/80 px-3 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80">
+          <div className="min-w-0 rounded-xl border border-indigo-100 bg-white/80 px-2 py-3 text-center dark:border-zinc-700 dark:bg-zinc-900/80 sm:px-3">
             <p className="text-2xl font-extrabold text-blue-600 dark:text-blue-400">
               {conRespuesta}
             </p>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <p className="text-[10px] font-semibold uppercase tracking-normal text-gray-500 dark:text-gray-400 sm:text-[11px] sm:tracking-wide">
               Respuestas
             </p>
           </div>

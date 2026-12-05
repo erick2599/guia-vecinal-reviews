@@ -80,14 +80,14 @@ export default async function CategoriaPage({ params }: Props) {
   };
 
   return (
-    <main className="max-w-4xl mx-auto p-6 mt-10">
+    <main className="mx-auto mt-6 max-w-4xl p-4 sm:mt-10 sm:p-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c'),
         }}
       />
-      <h1 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-100">
+      <h1 className="mb-6 break-words text-2xl font-bold text-gray-800 dark:text-gray-100 sm:text-3xl">
         <span aria-hidden="true">{info.icono}</span>{' '}
         {info.nombre}
       </h1>
