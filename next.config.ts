@@ -6,6 +6,17 @@ const nextConfig: NextConfig = {
     // automáticamente cuando vuelve el internet.
     useOffline: true,
   },
+  async redirects() {
+    return [
+      {
+        // El antiguo registro #8 era el mismo negocio que #4 ("Giga Servicios").
+        // Se conserva el enlace indexado y se envía a la ficha acumulada.
+        source: "/negocios/8",
+        destination: "/negocios/4",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     // Fotos de reseñas guardadas en Supabase Storage.
     remotePatterns: [

@@ -34,6 +34,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function Estrellas({ valor }: { valor: number }) {
+  const estrellas = Math.max(0, Math.min(5, Math.round(Number(valor) || 0)));
+  return (
+    <span className="text-amber-500" aria-label={`${estrellas} de 5 estrellas`}>
+      {'★'.repeat(estrellas)}
+      <span className="text-gray-300">{'☆'.repeat(5 - estrellas)}</span>
+    </span>
+  );
+}
+
 export default async function CategoriaPage({ params }: Props) {
   const { slug } = await params;
 
@@ -41,11 +51,12 @@ export default async function CategoriaPage({ params }: Props) {
     notFound();
   }
 
-  // Operación de lectura filtrando por la columna 'categoria'
+  // Cada comercio aparece una sola vez, con su promedio acumulado.
   const { data: negocios, error } = await supabase
     .from('negocios')
-    .select('*')
-    .eq('categoria', slug);
+    .select('id, nombre, categoria, descripcion, direccion, calificacion_promedio, total_resenas, ultima_resena_at')
+    .eq('categoria', slug)
+    .order('calificacion_promedio', { ascending: false });
 
   if (error || !negocios) {
     notFound();
@@ -100,10 +111,14 @@ export default async function CategoriaPage({ params }: Props) {
             <div key={n.id} className="border rounded-lg p-4 shadow-sm bg-white hover:shadow-md transition-shadow">
               <h2 className="text-xl font-semibold mb-1 text-gray-900">{n.nombre}</h2>
               
-              <div className="text-amber-500 mb-2">
-                {'★'.repeat(n.calificacion)}{'☆'.repeat(5 - n.calificacion)}
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Estrellas valor={n.calificacion_promedio ?? 0} />
+                <span className="text-xs font-semibold text-gray-500">
+                  {(Number(n.calificacion_promedio) || 0).toFixed(1)} · {n.total_resenas ?? 0}{' '}
+                  {(n.total_resenas ?? 0) === 1 ? 'reseña' : 'reseñas'}
+                </span>
               </div>
-              
+
               <p className="text-gray-600 text-sm line-clamp-2 mb-4">
                 {n.descripcion}
               </p>

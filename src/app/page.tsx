@@ -44,10 +44,10 @@ const datosEstructurados = {
 };
 
 export default async function HomePage() {
-  // Añadidas las nuevas columnas de contacto al select de Supabase
+  // Cada fila es un negocio único; el promedio y la cantidad vienen de sus reseñas.
   const { data: negocios, error } = await supabase
     .from('negocios')
-    .select('id, nombre, categoria, descripcion, direccion, calificacion, es_promocionado, horario, nombre_propietario, telefono_contacto, redes_sociales');
+    .select('id, nombre, categoria, descripcion, direccion, calificacion_promedio, total_resenas, es_promocionado, horario, nombre_propietario, telefono_contacto, redes_sociales');
 
   const listaNegocios = error || !negocios ? [] : negocios;
 

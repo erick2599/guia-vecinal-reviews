@@ -14,6 +14,9 @@ export default function Footer() {
           <p className="text-xs mt-0.5">
             &copy; {anioActual} — Espacio de construcción comunitaria y transparencia comercial.
           </p>
+          <p className="text-xs mt-0.5 text-gray-500">
+            Diseño y desarrollo: <span className="font-semibold text-gray-700">Erick Gaitan</span>
+          </p>
         </div>
 
         {/* Enlaces Rápidos de Navegación y Legalidad */}
@@ -29,6 +32,12 @@ export default function Footer() {
           </Link>
           <Link href="/contacto" className="hover:text-indigo-600 transition-colors">
             Verificar mi Negocio
+          </Link>
+          <Link href="/privacidad" className="hover:text-indigo-600 transition-colors">
+            Privacidad
+          </Link>
+          <Link href="/eliminar-datos" className="hover:text-indigo-600 transition-colors">
+            Eliminar mis datos
           </Link>
           <InstallAppButton />
           <span className="text-gray-300 hidden sm:inline">|</span>

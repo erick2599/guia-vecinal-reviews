@@ -11,7 +11,7 @@
  *    y así poder navegar por ellos sin conexión.
  */
 
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `guia-shell-${VERSION}`;
 const PAGES_CACHE = `guia-pages-${VERSION}`;
 const ASSETS_CACHE = `guia-assets-${VERSION}`;

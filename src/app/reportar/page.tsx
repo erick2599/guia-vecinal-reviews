@@ -4,8 +4,17 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { mensajeSeguro } from '@/lib/errores';
-import { CATEGORIAS } from '@/lib/categorias';
+import { CATEGORIAS, infoCategoria } from '@/lib/categorias';
+import { normalizarTexto } from '@/lib/normalizar';
+import ConsentimientoPrivacidad from '@/components/ConsentimientoPrivacidad';
 import Link from 'next/link';
+
+interface NegocioOpcion {
+  id: number;
+  nombre: string;
+  categoria: string;
+  direccion: string | null;
+}
 
 export default function ReportarPage() {
   const router = useRouter();
@@ -19,10 +28,14 @@ export default function ReportarPage() {
   const [descripcion, setDescripcion] = useState('');
   const [calificacion, setCalificacion] = useState(0);
   const [estrellasHover, setEstrellasHover] = useState(0);
-  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
   const [archivoFoto, setArchivoFoto] = useState<File | null>(null);
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
   const inputFotoRef = useRef<HTMLInputElement>(null);
+
+  // Negocios ya registrados: sirven para sumar reseñas en vez de repetirlos.
+  const [negociosExistentes, setNegociosExistentes] = useState<NegocioOpcion[]>([]);
+  const [negocioSeleccionado, setNegocioSeleccionado] = useState<number | null>(null);
 
   // Estados para Promoción de Negocios
   const [esPromocionado, setEsPromocionado] = useState(false);
@@ -31,20 +44,39 @@ export default function ReportarPage() {
   const [telefonoContacto, setTelefonoContacto] = useState('');
   const [redesSociales, setRedesSociales] = useState('');
 
-  const generarSlug = (texto: string) => {
-    return texto
-      .toLowerCase()
-      .trim()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  };
+  useEffect(() => {
+    let activo = true;
+
+    supabase
+      .from('negocios')
+      .select('id, nombre, categoria, direccion')
+      .order('nombre', { ascending: true })
+      .then(({ data }) => {
+        if (activo && data) setNegociosExistentes(data as NegocioOpcion[]);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
       if (fotoPreview) URL.revokeObjectURL(fotoPreview);
     };
   }, [fotoPreview]);
+
+  const seleccionarNegocio = (valor: string) => {
+    const id = valor ? Number(valor) : null;
+    setNegocioSeleccionado(id);
+
+    const opcion = negociosExistentes.find((n) => n.id === id);
+    if (opcion) {
+      setNombre(opcion.nombre);
+      setCategoria(opcion.categoria);
+      setDireccion(opcion.direccion ?? '');
+    }
+  };
 
   const seleccionarFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0] ?? null;
@@ -78,6 +110,15 @@ export default function ReportarPage() {
     if (inputFotoRef.current) inputFotoRef.current.value = '';
   };
 
+  const limpiarFotoSubida = async (nombreArchivo: string | null) => {
+    if (!nombreArchivo) return;
+    try {
+      await supabase.storage.from('fotos-resenas').remove([nombreArchivo]);
+    } catch {
+      // La limpieza es secundaria; no cambia el mensaje del usuario.
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -91,6 +132,12 @@ export default function ReportarPage() {
 
     if (calificacion < 1) {
       setError('Por favor, selecciona una calificación de 1 a 5 estrellas.');
+      setLoading(false);
+      return;
+    }
+
+    if (!aceptaPrivacidad) {
+      setError('Debes aceptar la política de privacidad para publicar.');
       setLoading(false);
       return;
     }
@@ -125,46 +172,46 @@ export default function ReportarPage() {
         urlPublicaImagen = publicUrlData.publicUrl;
       }
 
-      const slug = generarSlug(nombre);
+      // Si el vecino eligió un negocio existente, se usa esa id. Si solo
+      // escribió el nombre, se compara de forma normalizada antes de crear.
+      const nombreNormalizado = normalizarTexto(nombre);
+      const idExistente =
+        negocioSeleccionado ??
+        negociosExistentes.find(
+          (n) =>
+            n.categoria === categoria &&
+            normalizarTexto(n.nombre) === nombreNormalizado
+        )?.id ??
+        null;
 
-      const { error: insertError } = await supabase
-        .from('negocios')
-        .insert([
-          {
-            nombre: nombre.trim(),
-            categoria,
-            slug,
-            descripcion: descripcion.trim(),
-            calificacion: Number(calificacion),
-            direccion: direccion.trim() || null,
-            imagen_prueba_url: urlPublicaImagen,
-            es_promocionado: esPromocionado,
-            horario: esPromocionado ? horario.trim() : null,
-            nombre_propietario: esPromocionado ? nombrePropietario.trim() : null,
-            telefono_contacto: esPromocionado ? telefonoContacto.trim() : null,
-            redes_sociales: esPromocionado ? redesSociales.trim() : null,
-          },
-        ]);
+      const { data, error: guardarError } = await supabase.rpc('crear_resena', {
+        p_nombre: nombre.trim(),
+        p_categoria: categoria,
+        p_descripcion: descripcion.trim(),
+        p_calificacion: Number(calificacion),
+        p_direccion: direccion.trim() || null,
+        p_imagen_url: urlPublicaImagen,
+        p_negocio_id: idExistente,
+        p_es_promocionado: esPromocionado,
+        p_horario: esPromocionado ? horario.trim() : null,
+        p_nombre_propietario: esPromocionado ? nombrePropietario.trim() : null,
+        p_telefono_contacto: esPromocionado ? telefonoContacto.trim() : null,
+        p_redes_sociales: esPromocionado ? redesSociales.trim() : null,
+      });
 
-      if (insertError) {
-        // Si el negocio no se pudo guardar, intentamos no dejar la foto huérfana.
-        if (nombreArchivoSubido) {
-          try {
-            await supabase.storage
-              .from('fotos-resenas')
-              .remove([nombreArchivoSubido]);
-          } catch {
-            // La limpieza es secundaria; no cambia el mensaje del usuario.
-          }
-        }
+      if (guardarError) {
+        await limpiarFotoSubida(nombreArchivoSubido);
         setError(mensajeSeguro('guardar'));
         return;
       }
 
-      router.push(`/categorias/${categoria}`);
+      const fila = Array.isArray(data) ? data[0] : data;
+      const destino = fila?.negocio_id ?? idExistente;
+
+      router.push(destino ? `/negocios/${destino}` : `/categorias/${categoria}`);
       router.refresh();
     } catch {
-      // Caídas de red, proyectos inaccesibles o cualquier fallo inesperado.
+      await limpiarFotoSubida(nombreArchivoSubido);
       setError(mensajeSeguro('guardar'));
     } finally {
       setLoading(false);
@@ -209,6 +256,30 @@ export default function ReportarPage() {
           </p>
         </div>
 
+        {/* Negocio existente: evita crear fichas repetidas */}
+        <div className="rounded-lg border border-blue-100 bg-blue-50/50 p-4 space-y-2">
+          <label htmlFor="negocio-existente" className="block text-sm font-semibold text-gray-800">
+            ¿El negocio ya está en la guía?
+          </label>
+          <select
+            id="negocio-existente"
+            value={negocioSeleccionado ?? ''}
+            onChange={(e) => seleccionarNegocio(e.target.value)}
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
+          >
+            <option value="">No, es un negocio nuevo</option>
+            {negociosExistentes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.nombre} — {infoCategoria(n.categoria).corto}
+                {n.direccion ? ` · ${n.direccion}` : ''}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-gray-500">
+            Si lo seleccionas, tu calificación y opinión se sumarán a ese negocio en lugar de crear otro igual.
+          </p>
+        </div>
+
         {/* Nombre */}
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1">
@@ -217,11 +288,20 @@ export default function ReportarPage() {
           <input
             type="text"
             required
+            readOnly={negocioSeleccionado !== null}
             value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
+            onChange={(e) => {
+              setNegocioSeleccionado(null);
+              setNombre(e.target.value);
+            }}
             placeholder="Ej: Panadería Gaitan o Taller Mecánico Silva"
-            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm read-only:bg-gray-100"
           />
+          {negocioSeleccionado !== null && (
+            <p className="mt-1 text-xs font-semibold text-indigo-700">
+              Estás sumando tu reseña a este negocio. Para cambiarlo, elige otra opción arriba.
+            </p>
+          )}
         </div>
 
         {/* Campos condicionales para dueños */}
@@ -296,8 +376,9 @@ export default function ReportarPage() {
           <label className="block text-sm font-semibold text-gray-700 mb-1">Categoría del Rubro *</label>
           <select
             value={categoria}
+            disabled={negocioSeleccionado !== null}
             onChange={(e) => setCategoria(e.target.value)}
-            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
+            className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm disabled:bg-gray-100"
           >
             {Object.entries(CATEGORIAS).map(([slug, info]) => (
               <option key={slug} value={slug}>
@@ -310,7 +391,7 @@ export default function ReportarPage() {
         {/* Calificación con estrellas */}
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-1">
-            Calificación del establecimiento *
+            Calificación de tu experiencia *
           </label>
           <div
             role="radiogroup"
@@ -352,13 +433,13 @@ export default function ReportarPage() {
 
         {/* Descripción */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Descripción del Servicio o Reseña *</label>
+          <label className="block text-sm font-semibold text-gray-700 mb-1">Descripción de tu experiencia *</label>
           <textarea
             required
             rows={4}
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Describe qué ofrece el negocio, especialidades o tu reseña sobre el lugar..."
+            placeholder="Describe qué ocurrió, qué te gustó o qué podría mejorar..."
             className="block min-h-28 w-full max-w-full resize-y rounded-lg border px-3 py-2 text-base text-gray-900 focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           ></textarea>
         </div>
@@ -386,8 +467,6 @@ export default function ReportarPage() {
 
           {fotoPreview && (
             <div className="relative mt-3 max-w-full">
-              {/* Vista previa local del archivo elegido */}
-              {/* max-w-full evita que una foto ancha desborde la pantalla del celular. */}
               <img
                 src={fotoPreview}
                 alt="Vista previa de la fotografía"
@@ -403,6 +482,12 @@ export default function ReportarPage() {
             </div>
           )}
         </div>
+
+        {/* Consentimiento de privacidad */}
+        <ConsentimientoPrivacidad
+          checked={aceptaPrivacidad}
+          onChange={setAceptaPrivacidad}
+        />
 
         {/* Botón de Envío */}
         <button

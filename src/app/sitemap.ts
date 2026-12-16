@@ -11,6 +11,7 @@ interface NegocioSitemap {
   id: number;
   categoria: string;
   created_at: string;
+  ultima_resena_at?: string | null;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -39,6 +40,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    {
+      url: urlAbsoluta("/privacidad"),
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: urlAbsoluta("/eliminar-datos"),
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
   ];
 
   let negocios: NegocioSitemap[] = [];
@@ -46,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const { data } = await supabase
       .from("negocios")
-      .select("id, categoria, created_at")
+      .select("id, categoria, created_at, ultima_resena_at")
       .order("created_at", { ascending: false });
 
     negocios = (data ?? []) as NegocioSitemap[];
@@ -58,9 +71,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Última reseña registrada por rubro, para indicar a Google cuándo cambió.
   const fechasCategorias = new Map<string, string>();
   for (const negocio of negocios) {
+    const fecha = negocio.ultima_resena_at ?? negocio.created_at;
     const fechaActual = fechasCategorias.get(negocio.categoria);
-    if (!fechaActual || negocio.created_at > fechaActual) {
-      fechasCategorias.set(negocio.categoria, negocio.created_at);
+    if (!fechaActual || fecha > fechaActual) {
+      fechasCategorias.set(negocio.categoria, fecha);
     }
   }
 
@@ -80,7 +94,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const paginasNegocios: MetadataRoute.Sitemap = negocios.map((negocio) => ({
     url: urlAbsoluta(`/negocios/${negocio.id}`),
-    lastModified: new Date(negocio.created_at),
+    lastModified: new Date(negocio.ultima_resena_at ?? negocio.created_at),
     changeFrequency: "weekly",
     priority: 0.7,
   }));

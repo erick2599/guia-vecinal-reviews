@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { mensajeSeguro } from '@/lib/errores';
+import ConsentimientoPrivacidad from '@/components/ConsentimientoPrivacidad';
 import Link from 'next/link';
 
 export default function ContactoPage() {
@@ -16,6 +17,7 @@ export default function ContactoPage() {
   const [nombreNegocio, setNombreNegocio] = useState('');
   const [direccionNegocio, setDireccionNegocio] = useState('');
   const [mensajeVerificacion, setMensajeVerificacion] = useState('');
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +27,12 @@ export default function ContactoPage() {
     // Validación básica
     if (!nombreDueno.trim() || !emailContacto.trim() || !nombreNegocio.trim() || !mensajeVerificacion.trim()) {
       setError('Por favor, rellena todos los campos obligatorios.');
+      setLoading(false);
+      return;
+    }
+
+    if (!aceptaPrivacidad) {
+      setError('Debes aceptar la política de privacidad para continuar.');
       setLoading(false);
       return;
     }
@@ -168,6 +176,13 @@ export default function ContactoPage() {
             className="w-full rounded-lg border px-3 py-2 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-sm"
           />
         </div>
+
+        {/* Consentimiento de privacidad */}
+        <ConsentimientoPrivacidad
+          checked={aceptaPrivacidad}
+          onChange={setAceptaPrivacidad}
+          textoDespues=", y acepto que mis datos se usen para gestionar la verificación de mi negocio."
+        />
 
         {/* Botón de Envío */}
         <button

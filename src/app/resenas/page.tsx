@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   openGraph: {
     url: `${SITE_URL}/resenas`,
     title: 'Reseñas de negocios locales',
-    description:
-      'Últimas experiencias de la comunidad, lugares mejor y peor calificados y respuestas de los comercios.',
+    description: 'Últimas experiencias de la comunidad, negocios mejor y peor calificados y respuestas de los comercios.',
   },
 };
 
 interface Resena {
   id: number;
+  negocio_id: number;
   nombre: string;
   categoria: string;
   descripcion: string;
@@ -30,7 +30,14 @@ interface Resena {
   created_at: string;
   imagen_prueba_url: string | null;
   respuesta_dueno: string | null;
-  es_promocionado: boolean | null;
+}
+
+interface NegocioRanking {
+  id: number;
+  nombre: string;
+  categoria: string;
+  calificacion_promedio: number;
+  total_resenas: number;
 }
 
 const formatoFecha = new Intl.DateTimeFormat('es-SV', {
@@ -51,7 +58,7 @@ function Estrellas({
   valor: number;
   className?: string;
 }) {
-  const estrellas = Math.max(0, Math.min(5, Math.round(Number(valor))));
+  const estrellas = Math.max(0, Math.min(5, Math.round(Number(valor) || 0)));
   return (
     <span
       className={`text-amber-500 tracking-tight ${className}`}
@@ -92,7 +99,7 @@ function TarjetaResena({ resena }: { resena: Resena }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link
-            href={`/negocios/${resena.id}`}
+            href={`/negocios/${resena.negocio_id}`}
             className="line-clamp-1 font-bold text-gray-900 transition-colors hover:text-indigo-600 dark:text-gray-100 dark:hover:text-indigo-400"
           >
             {resena.nombre}
@@ -144,21 +151,21 @@ function TarjetaResena({ resena }: { resena: Resena }) {
       )}
 
       <Link
-        href={`/negocios/${resena.id}`}
+        href={`/negocios/${resena.negocio_id}`}
         className="mt-4 inline-block text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
       >
-        Ver ficha completa →
+        Ver todas las opiniones →
       </Link>
     </article>
   );
 }
 
 function Ranking({
-  resenas,
+  negocios,
   tipo,
   mensajeVacio,
 }: {
-  resenas: Resena[];
+  negocios: NegocioRanking[];
   tipo: 'mejor' | 'peor';
   mensajeVacio: string;
 }) {
@@ -171,22 +178,22 @@ function Ranking({
         titulo={esMejor ? 'Mejor calificados' : 'Peor calificados'}
         descripcion={
           esMejor
-            ? 'Los lugares con las mejores experiencias de la comunidad.'
-            : 'Los lugares que necesitan mejorar según la comunidad.'
+            ? 'Promedio acumulado de cada negocio según la comunidad.'
+            : 'Negocios con los promedios más bajos según la comunidad.'
         }
       />
 
-      {resenas.length === 0 && (
+      {negocios.length === 0 && (
         <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/60 p-4 text-center text-xs text-gray-500 dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-gray-400">
           {mensajeVacio}
         </div>
       )}
 
       <ol className="space-y-2">
-        {resenas.map((resena, indice) => (
-          <li key={`${tipo}-${resena.id}`}>
+        {negocios.map((negocio, indice) => (
+          <li key={`${tipo}-${negocio.id}`}>
             <Link
-              href={`/negocios/${resena.id}`}
+              href={`/negocios/${negocio.id}`}
               className="flex items-center gap-3 rounded-xl border border-transparent p-2 transition-colors hover:border-gray-200 hover:bg-gray-50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/60"
             >
               <span
@@ -200,17 +207,18 @@ function Ranking({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
-                  {resena.nombre}
+                  {negocio.nombre}
                 </span>
                 <span className="block truncate text-[11px] text-gray-500 dark:text-gray-400">
-                  {infoCategoria(resena.categoria).icono}{' '}
-                  {infoCategoria(resena.categoria).corto}
+                  {infoCategoria(negocio.categoria).icono}{' '}
+                  {infoCategoria(negocio.categoria).corto} · {negocio.total_resenas}{' '}
+                  {negocio.total_resenas === 1 ? 'reseña' : 'reseñas'}
                 </span>
               </span>
               <span className="shrink-0 text-right">
-                <Estrellas valor={resena.calificacion} className="text-xs" />
+                <Estrellas valor={negocio.calificacion_promedio} className="text-xs" />
                 <span className="block text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-                  {resena.calificacion}/5
+                  {Number(negocio.calificacion_promedio).toFixed(1)}/5
                 </span>
               </span>
             </Link>
@@ -222,53 +230,71 @@ function Ranking({
 }
 
 export default async function ResenasPublicadasPage() {
-  const { data, error } = await supabase
-    .from('negocios')
-    .select(
-      'id, nombre, categoria, descripcion, direccion, calificacion, created_at, imagen_prueba_url, respuesta_dueno, es_promocionado'
-    )
-    .order('created_at', { ascending: false });
+  const [{ data: resenasData, error: errorResenas }, { data: negociosData, error: errorNegocios }] =
+    await Promise.all([
+      supabase
+        .from('resenas')
+        .select(
+          'id, negocio_id, descripcion, calificacion, created_at, imagen_prueba_url, respuesta_dueno, negocio:negocios(nombre, categoria, direccion)'
+        )
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('negocios')
+        .select('id, nombre, categoria, calificacion_promedio, total_resenas')
+        .gt('total_resenas', 0),
+    ]);
 
-  const resenas: Resena[] = (data ?? []).filter(
-    (negocio) =>
-      !negocio.es_promocionado &&
-      Number(negocio.calificacion) >= 1 &&
-      Number(negocio.calificacion) <= 5
-  );
+  const error = errorResenas ?? errorNegocios;
+
+  const resenas: Resena[] = ((resenasData ?? []) as unknown as Array<Record<string, unknown>>)
+    .map((fila) => {
+      const negocio = (fila.negocio ?? {}) as Record<string, unknown>;
+      return {
+        id: Number(fila.id),
+        negocio_id: Number(fila.negocio_id),
+        nombre: String(negocio.nombre ?? 'Negocio'),
+        categoria: String(negocio.categoria ?? ''),
+        direccion: (negocio.direccion as string | null) ?? null,
+        descripcion: String(fila.descripcion ?? ''),
+        calificacion: Number(fila.calificacion),
+        created_at: String(fila.created_at ?? ''),
+        imagen_prueba_url: (fila.imagen_prueba_url as string | null) ?? null,
+        respuesta_dueno: (fila.respuesta_dueno as string | null) ?? null,
+      };
+    })
+    .filter((resena) => resena.calificacion >= 1 && resena.calificacion <= 5);
+
+  const negocios: NegocioRanking[] = ((negociosData ?? []) as NegocioRanking[]).map((n) => ({
+    ...n,
+    calificacion_promedio: Number(n.calificacion_promedio) || 0,
+    total_resenas: Number(n.total_resenas) || 0,
+  }));
 
   const total = resenas.length;
   const promedio =
     total > 0
-      ? (
-          resenas.reduce(
-            (suma, resena) => suma + Number(resena.calificacion),
-            0
-          ) / total
-        ).toFixed(1)
+      ? (resenas.reduce((suma, resena) => suma + resena.calificacion, 0) / total).toFixed(1)
       : '—';
-  const conRespuesta = resenas.filter((resena) =>
-    resena.respuesta_dueno?.trim()
-  ).length;
+  const conRespuesta = resenas.filter((resena) => resena.respuesta_dueno?.trim()).length;
 
   const ultimas = resenas.slice(0, 6);
-  const mejores = [...resenas]
+  const mejores = [...negocios]
     .sort(
       (a, b) =>
-        Number(b.calificacion) - Number(a.calificacion) ||
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        b.calificacion_promedio - a.calificacion_promedio ||
+        b.total_resenas - a.total_resenas
     )
     .slice(0, 5);
-  const notaMaxima = resenas.reduce(
-    (maxima, resena) => Math.max(maxima, Number(resena.calificacion)),
+  const notaMaxima = negocios.reduce(
+    (maxima, negocio) => Math.max(maxima, negocio.calificacion_promedio),
     0
   );
-
-  const peores = [...resenas]
-    .filter((resena) => Number(resena.calificacion) < notaMaxima)
+  const peores = negocios
+    .filter((negocio) => negocio.calificacion_promedio < notaMaxima)
     .sort(
       (a, b) =>
-        Number(a.calificacion) - Number(b.calificacion) ||
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        a.calificacion_promedio - b.calificacion_promedio ||
+        b.total_resenas - a.total_resenas
     )
     .slice(0, 5);
   const respuestas = resenas
@@ -285,7 +311,7 @@ export default async function ResenasPublicadasPage() {
           Reseñas publicadas 📋
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-gray-600 sm:text-base dark:text-gray-400">
-          Las últimas experiencias de la comunidad, los lugares mejor y peor
+          Las últimas experiencias de la comunidad, los negocios mejor y peor
           calificados y las respuestas de los comercios, todo en un solo lugar.
         </p>
 
@@ -354,7 +380,7 @@ export default async function ResenasPublicadasPage() {
             <TituloSeccion
               icono="🕒"
               titulo="Últimas reseñas publicadas"
-              descripcion="Las experiencias más recientes de la comunidad, con sus fotos y respuestas."
+              descripcion="Cada opinión se suma a la ficha de su negocio; abre una para ver todas."
             />
             <div className="grid gap-4 md:grid-cols-2">
               {ultimas.map((resena) => (
@@ -365,14 +391,14 @@ export default async function ResenasPublicadasPage() {
 
           <section className="grid gap-6 lg:grid-cols-2">
             <Ranking
-              resenas={mejores}
+              negocios={mejores}
               tipo="mejor"
-              mensajeVacio="Todavía no hay calificaciones suficientes."
+              mensajeVacio="Todavía no hay negocios con reseñas suficientes."
             />
             <Ranking
-              resenas={peores}
+              negocios={peores}
               tipo="peor"
-              mensajeVacio="Por ahora todos los lugares publicados tienen la misma calificación."
+              mensajeVacio="Por ahora todos los negocios tienen el mismo promedio."
             />
           </section>
 
@@ -397,15 +423,12 @@ export default async function ResenasPublicadasPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <Link
-                        href={`/negocios/${resena.id}`}
+                        href={`/negocios/${resena.negocio_id}`}
                         className="line-clamp-1 font-bold text-gray-900 hover:text-indigo-600 dark:text-gray-100 dark:hover:text-indigo-400"
                       >
                         {resena.nombre}
                       </Link>
-                      <Estrellas
-                        valor={resena.calificacion}
-                        className="shrink-0 text-sm"
-                      />
+                      <Estrellas valor={resena.calificacion} className="shrink-0 text-sm" />
                     </div>
                     <p className="mt-2 line-clamp-2 text-xs italic text-gray-500 dark:text-gray-400">
                       “{resena.descripcion}”
@@ -419,10 +442,10 @@ export default async function ResenasPublicadasPage() {
                       </p>
                     </div>
                     <Link
-                      href={`/negocios/${resena.id}`}
+                      href={`/negocios/${resena.negocio_id}`}
                       className="mt-3 inline-block text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                     >
-                      Ver ficha completa →
+                      Ver todas las opiniones →
                     </Link>
                   </article>
                 ))}

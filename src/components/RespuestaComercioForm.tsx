@@ -6,10 +6,10 @@ import { supabase } from '@/lib/supabase';
 import { mensajeSeguro } from '@/lib/errores';
 
 export default function RespuestaComercioForm({
-  id,
+  resenaId,
   respuesta,
 }: {
-  id: string | number;
+  resenaId: string | number;
   respuesta: string | null;
 }) {
   const router = useRouter();
@@ -24,9 +24,9 @@ export default function RespuestaComercioForm({
 
     try {
       const { error } = await supabase
-        .from('negocios')
+        .from('resenas')
         .update({ respuesta_dueno: texto })
-        .eq('id', id);
+        .eq('id', resenaId);
 
       if (error) {
         setEstado('error');
