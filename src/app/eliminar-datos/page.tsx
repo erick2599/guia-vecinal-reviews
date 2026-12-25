@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTACTO_EMAIL, SITE_URL } from '@/lib/site';
+import { CONTACTO_EMAIL, SITE_BRAND, SITE_IMAGE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Eliminar mis datos o mi cuenta',
@@ -8,9 +8,13 @@ export const metadata: Metadata = {
     'Solicita la eliminación de una reseña, de una solicitud de verificación o de tu cuenta de comercio en GuíaVecinal.',
   alternates: { canonical: '/eliminar-datos' },
   openGraph: {
+    type: 'website',
+    locale: 'es_SV',
+    siteName: SITE_BRAND,
     url: `${SITE_URL}/eliminar-datos`,
     title: 'Eliminar mis datos o mi cuenta | GuíaVecinal',
     description: 'Indícanos qué deseas eliminar y te confirmaremos por correo.',
+    images: [SITE_IMAGE],
   },
 };
 

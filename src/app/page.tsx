@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
-import { supabase } from '@/lib/supabase';
+import { supabase, type Negocio } from '@/lib/supabase';
 import Link from 'next/link';
 import BuscadorNegocios from '@/components/BuscadorNegocios';
 import VitrinaEmprendedores from '@/components/VitrinaEmprendedores';
+import ActividadReciente, {
+  type NegocioReciente,
+  type ResenaReciente,
+} from '@/components/ActividadReciente';
 import OfflinePrefetch from '@/components/OfflinePrefetch';
 import {
+  SITE_BRAND,
   SITE_DESCRIPTION,
+  SITE_IMAGE,
   SITE_NAME,
-  SITE_SHORT_NAME,
+  SITE_TITLE,
   SITE_URL,
   urlAbsoluta,
 } from '@/lib/site';
@@ -17,45 +23,121 @@ import {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: SITE_NAME,
+  title: { absolute: SITE_TITLE },
   description: SITE_DESCRIPTION,
   alternates: { canonical: '/' },
   openGraph: {
+    type: 'website',
+    locale: 'es_SV',
+    siteName: SITE_BRAND,
     url: SITE_URL,
-    title: SITE_NAME,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [SITE_IMAGE],
   },
 };
+
+interface ResenaHomeRow {
+  id: number;
+  negocio_id: number;
+  descripcion: string;
+  calificacion: number;
+  created_at: string;
+}
 
 const datosEstructurados = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: SITE_NAME,
-  alternateName: SITE_SHORT_NAME,
+  name: SITE_BRAND,
+  alternateName: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
   inLanguage: 'es-SV',
+  spatialCoverage: {
+    '@type': 'Country',
+    name: 'El Salvador',
+  },
   publisher: {
     '@type': 'Organization',
-    name: SITE_NAME,
+    name: SITE_BRAND,
+    alternateName: SITE_NAME,
     url: SITE_URL,
-    logo: urlAbsoluta('/icons/icon-512.png'),
+    logo: urlAbsoluta(SITE_IMAGE),
   },
 };
 
 export default async function HomePage() {
   // Cada fila es un negocio único; el promedio y la cantidad vienen de sus reseñas.
-  const { data: negocios, error } = await supabase
-    .from('negocios')
-    .select('id, nombre, categoria, descripcion, direccion, calificacion_promedio, total_resenas, es_promocionado, horario, nombre_propietario, telefono_contacto, redes_sociales');
+  const [{ data: negocios, error }, { data: resenasData }] = await Promise.all([
+    supabase
+      .from('negocios')
+      .select(
+        'id, nombre, categoria, descripcion, direccion, calificacion_promedio, total_resenas, es_promocionado, horario, nombre_propietario, telefono_contacto, redes_sociales, created_at'
+      )
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('resenas')
+      .select('id, negocio_id, descripcion, calificacion, created_at')
+      .order('created_at', { ascending: false })
+      .limit(3),
+  ]);
 
-  const listaNegocios = error || !negocios ? [] : negocios;
+  const listaNegocios: Negocio[] = error || !negocios ? [] : (negocios as Negocio[]);
 
   // Filtrar de forma segura los comercios postulados para el espacio gratuito
-  const emprendedoresPromocionados = listaNegocios.filter(n => n.es_promocionado === true);
+  const emprendedoresPromocionados = listaNegocios.filter(
+    (n) => n.es_promocionado === true
+  );
 
   // Extraer los rubros únicos registrados
-  const categoriasUnicas = Array.from(new Set(listaNegocios.map((n) => n.categoria)));
+  const categoriasUnicas = Array.from(
+    new Set(listaNegocios.map((n) => n.categoria))
+  );
+
+  // Prueba social: últimas reseñas o, si aún no hay, negocios recién sumados.
+  const negocioPorId = new Map(listaNegocios.map((negocio) => [negocio.id, negocio]));
+  const resenasRecientes: ResenaReciente[] = (
+    (resenasData ?? []) as ResenaHomeRow[]
+  )
+    .map((resena) => {
+      const negocio = negocioPorId.get(resena.negocio_id);
+      const calificacion = Number(resena.calificacion);
+      if (!negocio || calificacion < 1 || calificacion > 5) return null;
+
+      return {
+        id: resena.id,
+        negocio_id: resena.negocio_id,
+        nombre: negocio.nombre,
+        categoria: negocio.categoria,
+        descripcion: resena.descripcion,
+        calificacion,
+        created_at: resena.created_at,
+      };
+    })
+    .filter((resena): resena is ResenaReciente => resena !== null)
+    .slice(0, 3);
+
+  const negociosRecientes: NegocioReciente[] = [...listaNegocios]
+    .filter((negocio) => Boolean(negocio.created_at))
+    .sort(
+      (a, b) =>
+        new Date(b.created_at ?? 0).getTime() -
+        new Date(a.created_at ?? 0).getTime()
+    )
+    .slice(0, 3)
+    .map((negocio) => ({
+      id: negocio.id,
+      nombre: negocio.nombre,
+      categoria: negocio.categoria,
+      direccion: negocio.direccion ?? null,
+      calificacion_promedio: Number(negocio.calificacion_promedio) || 0,
+      total_resenas: Number(negocio.total_resenas) || 0,
+    }));
+
+  const totalResenas = listaNegocios.reduce(
+    (total, negocio) => total + (Number(negocio.total_resenas) || 0),
+    0
+  );
 
   // Páginas que se guardan en el celular para poder abrirlas sin conexión
   const paginasParaOffline = [
@@ -77,12 +159,16 @@ export default async function HomePage() {
 
       {/* Encabezado Principal Amigable Adaptado a Modo Oscuro */}
       <section className="mb-12 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-8 text-center transition-colors dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-800 sm:py-12">
+        <p className="mx-auto mb-3 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900">
+          Guía Comercial Comunitaria
+        </p>
         <h1 className="mb-3 break-words text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl">
           Guía Comercial Vecinal 🏙️
         </h1>
         <p className="mx-auto mb-6 max-w-xl px-2 text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:px-4">
-          Tu espacio para calificar y descubrir los pequeños negocios de nuestra ciudad.
-          Comparte tus buenas experiencias y ayuda a mejorar los servicios locales.
+          GuíaVecinal es tu espacio para descubrir, calificar y apoyar a los
+          pequeños negocios y comercios locales en El Salvador. Comparte tus
+          experiencias y ayuda a otros vecinos a elegir mejor.
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <Link
@@ -101,13 +187,22 @@ export default async function HomePage() {
       </section>
 
       {/* Vitrina comercial comunitaria fija */}
-      <VitrinaEmprendedores lista={emprendedoresPromocionados} />
+      <VitrinaEmprendedores
+        lista={emprendedoresPromocionados}
+        totalNegocios={listaNegocios.length}
+        totalResenas={totalResenas}
+      />
 
-      {/* Inyección del Buscador Dinámico de Cliente */}
+      {/* Buscador + actividad reciente + exploración por sector */}
       <BuscadorNegocios
         negociosIniciales={listaNegocios}
         categoriasDisponibles={categoriasUnicas}
-      />
+      >
+        <ActividadReciente
+          resenas={resenasRecientes}
+          negocios={negociosRecientes}
+        />
+      </BuscadorNegocios>
     </main>
   );
 }

@@ -6,9 +6,11 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import {
+  SITE_BRAND,
   SITE_DESCRIPTION,
-  SITE_NAME,
+  SITE_IMAGE,
   SITE_SHORT_NAME,
+  SITE_TITLE,
   SITE_URL,
 } from "@/lib/site";
 import "./globals.css";
@@ -29,10 +31,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_SHORT_NAME,
   title: {
-    default: SITE_NAME,
+    default: SITE_TITLE,
     template: "%s | GuíaVecinal",
   },
   description: SITE_DESCRIPTION,
+  keywords: [
+    "GuíaVecinal",
+    "Guía Comercial Comunitaria",
+    "negocios locales El Salvador",
+    "comercios locales El Salvador",
+    "reseñas de negocios",
+    "directorio comercial comunitario",
+  ],
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -65,17 +75,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_SV",
-    siteName: SITE_NAME,
-    title: SITE_NAME,
+    siteName: SITE_BRAND,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    images: ["/icons/icon-512.png"],
+    images: [SITE_IMAGE],
   },
   twitter: {
     card: "summary",
-    title: SITE_NAME,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/icons/icon-512.png"],
+    images: [SITE_IMAGE],
   },
 };
 

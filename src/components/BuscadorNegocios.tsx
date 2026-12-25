@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { infoCategoria } from '@/lib/categorias';
 
@@ -10,14 +10,15 @@ interface NegocioBasico {
   nombre: string;
   categoria: string;
   descripcion: string;
-  direccion: string | null;
-  calificacion_promedio: number | null;
-  total_resenas: number | null;
+  direccion?: string | null;
+  calificacion_promedio?: number | null;
+  total_resenas?: number | null;
 }
 
 interface BuscadorProps {
   negociosIniciales: NegocioBasico[];
   categoriasDisponibles: string[];
+  children?: ReactNode;
 }
 
 function Estrellas({ valor }: { valor: number }) {
@@ -30,7 +31,11 @@ function Estrellas({ valor }: { valor: number }) {
   );
 }
 
-export default function BuscadorNegocios({ negociosIniciales, categoriasDisponibles }: BuscadorProps) {
+export default function BuscadorNegocios({
+  negociosIniciales,
+  categoriasDisponibles,
+  children,
+}: BuscadorProps) {
   const [busqueda, setBusqueda] = useState('');
 
   // Filtrado en tiempo real según lo que escribe el usuario
@@ -76,7 +81,7 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
         <section className="animate-fadeIn rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:p-6">
           <h2 className="mb-4 flex flex-wrap items-center gap-2 text-base font-bold text-gray-800 sm:text-lg">
             <span className="min-w-0 break-words">
-              ✨ Resultados de búsqueda para "{busqueda}"
+              ✨ Resultados de búsqueda para &ldquo;{busqueda}&rdquo;
             </span>
             <span className="shrink-0 rounded-full bg-indigo-200 px-2 py-0.5 text-xs text-indigo-800">
               {negociosFiltrados.length} encontrados
@@ -111,7 +116,7 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
                     </span>
                   </div>
                   <p className="text-gray-600 text-xs line-clamp-2 mb-2 italic">
-                    "{n.descripcion}"
+                    &ldquo;{n.descripcion}&rdquo;
                   </p>
                   {n.direccion && (
                     <span className="text-[11px] text-gray-400 block truncate">
@@ -124,6 +129,10 @@ export default function BuscadorNegocios({ negociosIniciales, categoriasDisponib
           )}
         </section>
       )}
+
+      {/* Actividad reciente: se oculta mientras hay una búsqueda activa para
+          no mezclarla con los resultados filtrados. */}
+      {!busqueda && children}
 
       {/* SECCIÓN ESTÁTICA: EXPLORACIÓN POR SECTORES GENERALES */}
       <section>

@@ -3,19 +3,24 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { infoCategoria } from '@/lib/categorias';
-import { SITE_URL } from '@/lib/site';
+import { SITE_BRAND, SITE_IMAGE, SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Reseñas de negocios locales',
+  title: 'Reseñas de negocios locales en El Salvador',
   description:
-    'Consulta las últimas reseñas de la comunidad, los negocios mejor y peor calificados y las respuestas oficiales de los comercios.',
+    'Consulta las últimas reseñas de la comunidad en GuíaVecinal, los negocios mejor y peor calificados y las respuestas oficiales de comercios locales en El Salvador.',
   alternates: { canonical: '/resenas' },
   openGraph: {
+    type: 'website',
+    locale: 'es_SV',
+    siteName: SITE_BRAND,
     url: `${SITE_URL}/resenas`,
-    title: 'Reseñas de negocios locales',
-    description: 'Últimas experiencias de la comunidad, negocios mejor y peor calificados y respuestas de los comercios.',
+    title: 'Reseñas de negocios locales en El Salvador',
+    description:
+      'Últimas experiencias de la comunidad, negocios mejor y peor calificados y respuestas de comercios locales en El Salvador.',
+    images: [SITE_IMAGE],
   },
 };
 

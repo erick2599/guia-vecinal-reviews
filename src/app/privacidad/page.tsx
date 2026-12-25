@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTACTO_EMAIL, SITE_NAME, SITE_URL } from '@/lib/site';
+import { CONTACTO_EMAIL, SITE_BRAND, SITE_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Política de privacidad',
   description:
-    'Conoce qué datos recopila Guía Comercial Vecinal, para qué se usan, dónde se guardan y cómo solicitar su eliminación.',
+    'Conoce qué datos recopila GuíaVecinal (Guía Comercial Comunitaria), para qué se usan, dónde se guardan y cómo solicitar su eliminación.',
   alternates: { canonical: '/privacidad' },
   openGraph: {
+    type: 'website',
+    locale: 'es_SV',
+    siteName: SITE_BRAND,
     url: `${SITE_URL}/privacidad`,
     title: 'Política de privacidad | GuíaVecinal',
-    description: 'Información sobre el tratamiento de tus datos en la guía vecinal.',
+    description: 'Información sobre el tratamiento de tus datos en GuíaVecinal.',
+    images: [SITE_IMAGE],
   },
 };
 

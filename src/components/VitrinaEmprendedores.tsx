@@ -6,14 +6,22 @@ interface Emprendedor {
   nombre: string;
   categoria: string;
   descripcion: string;
-  direccion: string | null;
-  horario: string | null;
-  nombre_propietario: string | null;
-  telefono_contacto: string | null;
-  redes_sociales: string | null;
+  direccion?: string | null;
+  horario?: string | null;
+  nombre_propietario?: string | null;
+  telefono_contacto?: string | null;
+  redes_sociales?: string | null;
 }
 
-export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }) {
+export default function VitrinaEmprendedores({
+  lista,
+  totalNegocios = 0,
+  totalResenas = 0,
+}: {
+  lista: Emprendedor[];
+  totalNegocios?: number;
+  totalResenas?: number;
+}) {
   return (
     <section className="mb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 border-b dark:border-gray-800 pb-3 gap-2">
@@ -22,8 +30,18 @@ export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }
             🤝 Espacio de Emprendedores Locales
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Conoce y apoya de forma directa a los pequeños comercios de nuestra ciudad.
+            Conoce y apoya de forma directa a los pequeños comercios locales en El Salvador.
           </p>
+          {(totalNegocios > 0 || totalResenas > 0) && (
+            <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                {totalNegocios} {totalNegocios === 1 ? 'negocio' : 'negocios'}
+              </span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                {totalResenas} {totalResenas === 1 ? 'reseña' : 'reseñas'}
+              </span>
+            </div>
+          )}
         </div>
         <Link
           href="/reportar"
@@ -34,10 +52,24 @@ export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }
       </div>
 
       {lista.length === 0 ? (
-        <div className="border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-xl p-8 text-center bg-white dark:bg-zinc-900">
-          <p className="text-gray-500 dark:text-gray-400 text-sm italic">
-            ¿Tienes un pequeño negocio y no puedes pagar publicidad? ¡Sé el primero en anunciar tus servicios aquí de forma gratuita!
-          </p>
+        <div className="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50/70 to-white p-5 shadow-sm dark:border-emerald-900/40 dark:from-emerald-950/20 dark:to-zinc-900 sm:flex sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl" aria-hidden="true">🤝</span>
+            <div>
+              <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                ¿Tienes un pequeño negocio local en El Salvador?
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                Preséntalo gratis en GuíaVecinal y ayuda a que más vecinos lo encuentren.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/reportar"
+            className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700 sm:mt-0"
+          >
+            📢 Publicar mi negocio gratis
+          </Link>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
@@ -64,7 +96,7 @@ export default function VitrinaEmprendedores({ lista }: { lista: Emprendedor[] }
 
                 {/* Presentación del servicio */}
                 <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-4 bg-gray-50 dark:bg-zinc-800/50 p-3 rounded-xl italic">
-                  "{e.descripcion}"
+                  &ldquo;{e.descripcion}&rdquo;
                 </p>
               </div>
 

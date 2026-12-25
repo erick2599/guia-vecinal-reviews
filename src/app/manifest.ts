@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { SITE_NAME, SITE_SHORT_NAME } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Guía Comercial Vecinal",
-    short_name: "GuíaVecinal",
+    name: `${SITE_SHORT_NAME} — ${SITE_NAME}`,
+    short_name: SITE_SHORT_NAME,
     description:
-      "Descubre, califica y apoya a los pequeños negocios de tu ciudad. Funciona incluso sin conexión.",
+      "GuíaVecinal (Guía Comercial Comunitaria): descubre, califica y apoya pequeños negocios y comercios locales en El Salvador. Funciona incluso sin conexión.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -14,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     background_color: "#f9fafb",
     theme_color: "#4f46e5",
-    lang: "es",
+    lang: "es-SV",
     dir: "ltr",
     categories: ["shopping", "business", "lifestyle"],
     icons: [

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { supabase, Negocio, Resena } from '@/lib/supabase';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_BRAND, SITE_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import RespuestaComercioForm from '@/components/RespuestaComercioForm';
@@ -71,8 +71,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const promedio = Number(negocio.calificacion_promedio ?? 0).toFixed(1);
   const sufijo = total > 0 ? ` Calificación promedio: ${promedio}/5 con ${total} reseñas.` : '';
 
-  const descripcion = `${negocio.nombre}: reseñas y opiniones de la comunidad${
-    negocio.direccion ? ` en ${negocio.direccion}` : ''
+  const descripcion = `${negocio.nombre}: reseñas y opiniones de la comunidad en El Salvador${
+    negocio.direccion ? ` — ${negocio.direccion}` : ''
   }. ${negocio.descripcion}${sufijo}`.slice(0, 160);
 
   return {
@@ -80,12 +80,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: descripcion,
     alternates: { canonical: `/negocios/${negocio.id}` },
     openGraph: {
+      type: 'website',
+      locale: 'es_SV',
+      siteName: SITE_BRAND,
       url: `${SITE_URL}/negocios/${negocio.id}`,
       title: `${negocio.nombre} | ${SITE_NAME}`,
       description: descripcion,
-      ...(negocio.imagen_prueba_url
-        ? { images: [negocio.imagen_prueba_url] }
-        : {}),
+      images: [negocio.imagen_prueba_url ?? SITE_IMAGE],
     },
   };
 }
@@ -121,6 +122,7 @@ export default async function NegocioPage({ params }: Props) {
           address: {
             '@type': 'PostalAddress',
             streetAddress: negocio.direccion,
+            addressCountry: 'SV',
           },
         }
       : {}),
@@ -172,7 +174,7 @@ export default async function NegocioPage({ params }: Props) {
           </span>
         </div>
         {negocio.descripcion && (
-          <p className="break-words text-gray-700 italic leading-relaxed mt-2">"{negocio.descripcion}"</p>
+          <p className="break-words text-gray-700 italic leading-relaxed mt-2">&ldquo;{negocio.descripcion}&rdquo;</p>
         )}
       </div>
 
@@ -210,7 +212,7 @@ export default async function NegocioPage({ params }: Props) {
                 </div>
 
                 <p className="mt-2 break-words text-sm leading-relaxed text-gray-700">
-                  "{resena.descripcion}"
+                  &ldquo;{resena.descripcion}&rdquo;
                 </p>
 
                 {resena.imagen_prueba_url && (

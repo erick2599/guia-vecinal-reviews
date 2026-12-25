@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { supabase, Negocio } from '@/lib/supabase';
 import { CATEGORIAS, infoCategoria } from '@/lib/categorias';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_BRAND, SITE_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -20,16 +20,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const descripcion = `Reseñas, opiniones y datos de contacto de ${info.nombre.toLowerCase()} en tu ciudad. Descubre qué dicen los vecinos antes de visitar.`;
+  const descripcion = `Reseñas, opiniones y datos de contacto de ${info.nombre.toLowerCase()} en El Salvador. Descubre qué dicen los vecinos en GuíaVecinal antes de visitar.`;
 
   return {
     title: info.nombre,
     description: descripcion,
     alternates: { canonical: `/categorias/${slug}` },
     openGraph: {
+      type: 'website',
+      locale: 'es_SV',
+      siteName: SITE_BRAND,
       url: `${SITE_URL}/categorias/${slug}`,
       title: `${info.nombre} | ${SITE_NAME}`,
       description: descripcion,
+      images: [SITE_IMAGE],
     },
   };
 }
@@ -67,7 +71,7 @@ export default async function CategoriaPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: `${info.nombre} | ${SITE_NAME}`,
-    description: `Reseñas y opiniones de ${info.nombre.toLowerCase()} en tu ciudad.`,
+    description: `Reseñas y opiniones de ${info.nombre.toLowerCase()} en El Salvador.`,
     url: `${SITE_URL}/categorias/${slug}`,
     isPartOf: {
       '@type': 'WebSite',
